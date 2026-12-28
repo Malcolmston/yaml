@@ -605,6 +605,23 @@ func TestMarshalMultilineUsesBlockScalar(t *testing.T) {
 	}
 }
 
+func TestMarshalLineBreakOnlyScalars(t *testing.T) {
+	for _, s := range []string{"", "\n", "\n\n", "\n\n\n", "text\n"} {
+		want := map[string]string{"a": s, "b": "next"}
+		out, err := Marshal(want)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got map[string]string
+		if err := Unmarshal(out, &got); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("round trip through %q = %q, want %q", out, got, want)
+		}
+	}
+}
+
 func TestEncoderIndentAndStream(t *testing.T) {
 	var buf bytes.Buffer
 	enc := NewEncoder(&buf)
