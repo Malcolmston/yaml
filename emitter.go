@@ -349,7 +349,8 @@ func (e *emitter) blockScalar(n *Node, indent int, props string) (string, bool) 
 	switch {
 	case !strings.HasSuffix(body, "\n"):
 		header = "|-"
-	case strings.HasSuffix(body, "\n\n"):
+	case body == "\n" || strings.HasSuffix(body, "\n\n"):
+		// Clip discards even the final break when every line is empty.
 		header = "|+"
 	}
 	body = strings.TrimRight(body, "\n")
