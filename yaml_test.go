@@ -636,6 +636,26 @@ func TestEncoderSetIndentPanicsOnZero(t *testing.T) {
 	NewEncoder(io.Discard).SetIndent(0)
 }
 
+func TestMarshalIndentedBlockAfterBlankLines(t *testing.T) {
+	for _, src := range []string{
+		"b: >2\n\n\n   more indented\n  regular\n", // yaml-test-suite F6MC
+		"b: |2-\n\n    first\n    second\n",
+	} {
+		docs, err := Parse([]byte(src))
+		if err != nil {
+			t.Fatal(err)
+		}
+		out, err := Marshal(docs[0])
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := mustUnmarshal(t, src)
+		if got := mustUnmarshal(t, string(out)); !reflect.DeepEqual(got, want) {
+			t.Errorf("round trip = %#v, want %#v\nyaml:\n%s", got, want, out)
+		}
+	}
+}
+
 func TestRoundTripStability(t *testing.T) {
 	src := `
 name: test

@@ -388,7 +388,10 @@ func (e *emitter) blockScalar(n *Node, indent int, props string) (string, bool) 
 // literalSafe reports whether a value can be written as a literal block scalar
 // without changing its meaning.
 func literalSafe(v string) bool {
-	if v == "" || strings.HasPrefix(v, " ") || strings.HasPrefix(v, "\t") {
+	// Without an explicit indent indicator the reader infers indentation
+	// from the first non-empty line, skipping any initial blank lines.
+	first := strings.TrimLeft(v, "\n")
+	if v == "" || strings.HasPrefix(first, " ") || strings.HasPrefix(first, "\t") {
 		return false
 	}
 	for _, line := range strings.Split(v, "\n") {
